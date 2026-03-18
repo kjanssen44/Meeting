@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rolling Meeting Agenda</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f7f6f3; color: #1a1a1a; padding: 2rem; min-height: 100vh; }
+  .page { max-width: 860px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 2px 16px rgba(0,0,0,0.07); padding: 2.5rem 3rem; }
+
+  /* Header */
+  .top-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 1rem; }
+  .btn-sm { background: transparent; border: 1px solid #ddd; border-radius: 8px; padding: 6px 14px; font-size: 12px; color: #666; cursor: pointer; font-family: Arial, sans-serif; }
+  .btn-sm:hover { background: #f5f4f1; border-color: #aaa; color: #333; }
+  .btn-sm.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .btn-sm.primary:hover { background: #333; }
+
+  .header { margin-bottom: 1.75rem; border-bottom: 2px solid #1a1a1a; padding-bottom: 1.25rem; }
+  .mtitle { font-family: Georgia, serif; font-size: 26px; font-weight: 700; color: #1a1a1a; border: none; background: transparent; width: 100%; outline: none; margin-bottom: 1rem; }
+  .mtitle::placeholder { color: #bbb; }
+  .meta { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+  .mf label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .08em; display: block; margin-bottom: 3px; }
+  .mf input { font-size: 13px; color: #333; border: none; border-bottom: 1px solid #ddd; background: transparent; outline: none; padding: 2px 0; min-width: 140px; font-family: Arial, sans-serif; }
+  .mf input:focus { border-bottom-color: #888; }
+  .mf input::placeholder { color: #ccc; }
+
+  /* Standing items */
+  .section-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; margin: 1.75rem 0 0.5rem; }
+  .col-hd { display: grid; grid-template-columns: 32px 1fr 1fr; gap: 0; padding: 0 8px; margin-bottom: 6px; }
+  .col-hd span { font-size: 10px; color: #aaa; text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
+
+  .items { display: flex; flex-direction: column; gap: 7px; }
+  .row-wrap { display: flex; align-items: flex-start; gap: 4px; }
+  .arow { display: grid; grid-template-columns: 32px 1fr 1fr; flex: 1; border: 1px solid #e0ddd7; border-radius: 10px; overflow: hidden; background: #fff; }
+  .rnum { font-size: 11px; color: #ccc; font-weight: 600; display: flex; align-items: flex-start; justify-content: center; padding: 13px 0 0; }
+  .icell { padding: 10px 13px; border-right: 1px solid #e0ddd7; }
+  .acell { padding: 10px 13px; background: #faf9f6; }
+  .clbl { font-size: 10px; color: #bbb; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+  .ta { width: 100%; border: none; background: transparent; color: #1a1a1a; font-family: Arial, sans-serif; font-size: 13.5px; resize: none; outline: none; line-height: 1.55; min-height: 38px; }
+  .ta::placeholder { color: #ccc; }
+  .delbtn { background: transparent; border: none; color: #ddd; font-size: 17px; cursor: pointer; padding: 4px 5px; margin-top: 8px; line-height: 1; }
+  .delbtn:hover { color: #c00; }
+  .addbtn { background: transparent; border: 1px solid #e0ddd7; border-radius: 8px; padding: 6px 14px; font-family: Arial, sans-serif; font-size: 12px; color: #aaa; cursor: pointer; margin-top: 8px; }
+  .addbtn:hover { background: #f5f4f1; border-color: #bbb; color: #555; }
+
+  .divider { height: 1px; background: #e0ddd7; margin: 1.5rem 0; }
+
+  /* Session log */
+  .sessions { display: flex; flex-direction: column; gap: 10px; }
+  .session-card { border: 1px solid #e0ddd7; border-radius: 10px; overflow: hidden; background: #fff; }
+  .session-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; background: #f5f4f1; border-bottom: 1px solid #e0ddd7; cursor: pointer; user-select: none; }
+  .session-head .sh-left { display: flex; align-items: center; gap: 10px; }
+  .session-date { font-size: 13px; font-weight: 600; color: #333; border: none; background: transparent; font-family: Arial, sans-serif; outline: none; min-width: 130px; }
+  .session-date::placeholder { color: #ccc; }
+  .session-tag { font-size: 10px; background: #e8f0fe; color: #3a5cbf; border-radius: 5px; padding: 2px 8px; font-weight: 600; letter-spacing: .04em; }
+  .toggle-icon { font-size: 12px; color: #aaa; }
+  .session-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .srow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sf label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .07em; display: block; margin-bottom: 4px; }
+  .sf textarea { width: 100%; border: 1px solid #e0ddd7; border-radius: 8px; background: #fff; color: #1a1a1a; font-family: Arial, sans-serif; font-size: 13px; padding: 7px 9px; resize: vertical; min-height: 58px; outline: none; line-height: 1.5; }
+  .sf textarea:focus { border-color: #888; }
+  .sf textarea::placeholder { color: #ccc; }
+  .sf.full { grid-column: 1 / -1; }
+  .add-session-btn { background: transparent; border: 1.5px dashed #ddd; border-radius: 10px; padding: 10px; font-family: Arial, sans-serif; font-size: 13px; color: #aaa; cursor: pointer; width: 100%; text-align: center; }
+  .add-session-btn:hover { background: #f9f8f5; border-color: #bbb; color: #666; }
+  .del-session { background: transparent; border: none; color: #ddd; font-size: 14px; cursor: pointer; padding: 2px 5px; }
+  .del-session:hover { color: #c00; }
+
+  /* Footer */
+  .ftr { display: flex; gap: 12px; flex-wrap: wrap; }
+  .ff { flex: 1; min-width: 160px; }
+  .ff label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .08em; display: block; margin-bottom: 5px; font-weight: 600; }
+  .ff textarea { width: 100%; border: 1px solid #e0ddd7; border-radius: 8px; background: #fff; color: #1a1a1a; font-family: Arial, sans-serif; font-size: 13px; padding: 8px 10px; resize: vertical; min-height: 58px; outline: none; line-height: 1.5; }
+  .ff textarea::placeholder { color: #ccc; }
+  .ff textarea:focus { border-color: #888; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { box-shadow: none; border-radius: 0; padding: 1.5rem; }
+    .top-actions, .delbtn, .addbtn, .add-session-btn, .del-session { display: none !important; }
+    .session-body { display: flex !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top-actions">
+    <button class="btn-sm" onclick="window.print()">Print / Save PDF</button>
+    <button class="btn-sm primary" onclick="addSession()">+ New meeting session</button>
+  </div>
+
+  <div class="header">
+    <input class="mtitle" type="text" value="Rolling Meeting Agenda" placeholder="Meeting / team name" />
+    <div class="meta">
+      <div class="mf"><label>Team / Project</label><input type="text" placeholder="e.g. Marketing Team" /></div>
+      <div class="mf"><label>Cadence</label><input type="text" placeholder="e.g. Bi-weekly" /></div>
+      <div class="mf"><label>Facilitator</label><input type="text" placeholder="Name" /></div>
+      <div class="mf"><label>Attendees</label><input type="text" placeholder="Names or roles" style="min-width:200px" /></div>
+    </div>
+  </div>
+
+  <!-- Standing Agenda Items -->
+  <div class="section-label">Standing agenda items</div>
+  <p style="font-size:12px;color:#aaa;margin-bottom:10px;">These items appear every meeting. Edit them to fit your recurring needs.</p>
+  <div class="col-hd">
+    <span></span>
+    <span>Agenda item</span>
+    <span>Action steps &amp; owner</span>
+  </div>
+  <div class="items" id="standing-items"></div>
+  <button class="addbtn" onclick="addRow('standing-items', {})">+ Add standing item</button>
+
+  <div class="divider"></div>
+
+  <!-- Session Log -->
+  <div class="section-label">Meeting session log</div>
+  <p style="font-size:12px;color:#aaa;margin-bottom:12px;">Each session captures discussion notes and action items from that specific meeting.</p>
+  <div class="sessions" id="sessions"></div>
+  <button class="add-session-btn" onclick="addSession()">+ Add new meeting session</button>
+
+  <div class="divider"></div>
+
+  <!-- Footer -->
+  <div class="ftr">
+    <div class="ff"><label>Parking lot</label><textarea placeholder="Topics to address in a future meeting..."></textarea></div>
+    <div class="ff"><label>Resources &amp; links</label><textarea placeholder="Shared docs, dashboards, references..."></textarea></div>
+  </div>
+</div>
+
+<script>
+var standingCount = 0;
+var sessionCount = 0;
+
+var defaultStanding = [
+  {item:"Review previous action items", action:"Each owner gives a brief status update"},
+  {item:"Key updates & announcements", action:"Facilitator or lead shares updates"},
+  {item:"Discussion topics", action:"Raise topics; assign owners for follow-up"},
+  {item:"Decisions needed", action:"Document decisions made during this meeting"},
+];
+
+function ar(el){ el.style.height="auto"; el.style.height=el.scrollHeight+"px"; }
+
+function renumber(containerId){
+  var ws=document.querySelectorAll("#"+containerId+" .row-wrap");
+  ws.forEach(function(w,i){ var n=w.querySelector(".rnum"); if(n) n.textContent=i+1; });
+}
+
+function addRow(containerId, d){
+  d=d||{};
+  standingCount++;
+  var n=standingCount;
+  var c=document.getElementById(containerId);
+  var wrap=document.createElement("div");
+  wrap.className="row-wrap";
+
+  var row=document.createElement("div");
+  row.className="arow";
+  row.innerHTML=
+    '<div class="rnum">'+n+'</div>'+
+    '<div class="icell"><div class="clbl">Item</div>'+
+    '<textarea class="ta" placeholder="Describe the agenda topic...">'+(d.item||"")+'</textarea></div>'+
+    '<div class="acell"><div class="clbl">Action steps &amp; owner</div>'+
+    '<textarea class="ta" placeholder="Who does what, by when...">'+(d.action||"")+'</textarea></div>';
+
+  var del=document.createElement("button");
+  del.className="delbtn";
+  del.title="Remove";
+  del.textContent="×";
+  del.onclick=function(){ wrap.remove(); renumber(containerId); };
+
+  wrap.appendChild(row);
+  wrap.appendChild(del);
+  c.appendChild(wrap);
+  row.querySelectorAll("textarea").forEach(function(t){
+    ar(t);
+    t.addEventListener("input",function(){ ar(this); });
+  });
+}
+
+function addSession(date){
+  sessionCount++;
+  var id="session-"+sessionCount;
+  var today=date||(new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}));
+  var c=document.getElementById("sessions");
+
+  var card=document.createElement("div");
+  card.className="session-card";
+  card.id=id;
+
+  var head=document.createElement("div");
+  head.className="session-head";
+  head.innerHTML=
+    '<div class="sh-left">'+
+    '<span class="session-tag">Session '+sessionCount+'</span>'+
+    '<input class="session-date" type="text" value="'+today+'" placeholder="Meeting date" onclick="event.stopPropagation()" />'+
+    '</div>'+
+    '<div style="display:flex;align-items:center;gap:8px;">'+
+    '<span class="toggle-icon">▾</span>'+
+    '<button class="del-session" title="Remove session" onclick="event.stopPropagation();this.closest(\'.session-card\').remove()">×</button>'+
+    '</div>';
+
+  var body=document.createElement("div");
+  body.className="session-body";
+  body.innerHTML=
+    '<div class="srow">'+
+    '<div class="sf"><label>Discussion notes</label><textarea placeholder="What was discussed, key points raised..."></textarea></div>'+
+    '<div class="sf"><label>Decisions made</label><textarea placeholder="Decisions agreed upon this session..."></textarea></div>'+
+    '</div>'+
+    '<div class="sf full"><label>Action items from this session</label><textarea style="min-height:70px" placeholder="• Owner – Task – Due date&#10;• Owner – Task – Due date"></textarea></div>'+
+    '<div class="sf full"><label>Additional notes</label><textarea placeholder="Anything else to capture..."></textarea></div>';
+
+  head.addEventListener("click", function(){
+    var icon=head.querySelector(".toggle-icon");
+    if(body.style.display==="none"){ body.style.display="flex"; icon.textContent="▾"; }
+    else { body.style.display="none"; icon.textContent="▸"; }
+  });
+
+  card.appendChild(head);
+  card.appendChild(body);
+  c.insertBefore(card, c.firstChild);
+}
+
+defaultStanding.forEach(function(r){ addRow("standing-items", r); });
+addSession();
+</script>
+</body>
+</html>
